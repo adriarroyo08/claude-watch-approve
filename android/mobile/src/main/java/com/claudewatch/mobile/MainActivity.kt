@@ -1,9 +1,14 @@
 package com.claudewatch.mobile
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
+import androidx.core.content.ContextCompat
 import com.claudewatch.mobile.ui.SettingsScreen
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.CoroutineScope
@@ -15,9 +20,14 @@ class MainActivity : ComponentActivity() {
     private lateinit var settingsStore: SettingsStore
     private val scope = CoroutineScope(Dispatchers.IO)
 
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* no-op, user decides */ }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settingsStore = SettingsStore(this)
+        requestNotificationPermission()
 
         setContent {
             val serverUrl by settingsStore.serverUrl.collectAsState(initial = "")
@@ -68,6 +78,16 @@ class MainActivity : ComponentActivity() {
                 },
                 registrationStatus = registrationStatus,
             )
+        }
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
         }
     }
 }

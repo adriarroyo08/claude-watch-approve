@@ -38,6 +38,9 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.activity)
 
+    // AndroidX Core (needed for NotificationCompat)
+    implementation(libs.core.ktx)
+
     // Wearable Data Layer
     implementation(libs.play.services.wearable)
 
