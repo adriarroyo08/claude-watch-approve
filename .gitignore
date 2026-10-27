@@ -9,6 +9,7 @@ data/
 # Secrets
 .env
 server/firebase-credentials.json
+server/*adminsdk*.json
 android/mobile/google-services.json
 android/wear/google-services.json
 
